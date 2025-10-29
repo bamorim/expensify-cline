@@ -59,6 +59,41 @@ model User {
     accounts      Account[]
     sessions      Session[]
     posts         Post[]
+    organizations UserOrganization[]
+    createdOrganizations Organization[] @relation("OrganizationCreator")
+}
+
+model Organization {
+    id          String   @id @default(cuid())
+    name        String
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+    createdBy   String
+    creator     User     @relation("OrganizationCreator", fields: [createdBy], references: [id])
+    members     UserOrganization[]
+    
+    @@index([name])
+    @@index([createdBy])
+}
+
+model UserOrganization {
+    id         String   @id @default(cuid())
+    userId     String
+    user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    organizationId String
+    organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    role       Role     @default(MEMBER)
+    joinedAt   DateTime @default(now())
+    invitedBy  String?
+    
+    @@unique([userId, organizationId])
+    @@index([organizationId])
+    @@index([userId])
+}
+
+enum Role {
+    ADMIN
+    MEMBER
 }
 
 model VerificationToken {
