@@ -71,6 +71,7 @@ model Organization {
     createdBy   String
     creator     User     @relation("OrganizationCreator", fields: [createdBy], references: [id])
     members     UserOrganization[]
+    categories  ExpenseCategory[]
     
     @@index([name])
     @@index([createdBy])
@@ -102,4 +103,18 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+}
+
+model ExpenseCategory {
+    id             String   @id @default(cuid())
+    name           String
+    description    String?
+    organizationId String
+    organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+    
+    @@unique([organizationId, name])
+    @@index([organizationId])
+    @@index([name])
 }
