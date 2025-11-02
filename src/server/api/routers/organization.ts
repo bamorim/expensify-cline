@@ -121,6 +121,35 @@ export const organizationRouter = createTRPCRouter({
     }),
 
   /**
+   * Get current user's membership in an organization
+   * User must be a member of the organization
+   */
+  getMembership: protectedProcedure
+    .input(z.object({ organizationId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const { organizationId } = input;
+      const userId = ctx.session.user.id;
+
+      const membership = await ctx.db.userOrganization.findUnique({
+        where: {
+          userId_organizationId: {
+            userId,
+            organizationId,
+          },
+        },
+      });
+
+      if (!membership) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "You are not a member of this organization",
+        });
+      }
+
+      return membership;
+    }),
+
+  /**
    * List organizations for the current user
    */
   list: protectedProcedure.query(async ({ ctx }) => {

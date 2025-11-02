@@ -66,6 +66,16 @@ export default async function OrganizationLayout({
             >
               Expenses
             </a>
+            <a
+              href={`/org/${orgId}/categories`}
+              className={`text-sm font-medium transition-colors hover:text-primary ${
+                pathname.startsWith(`/org/${orgId}/categories`)
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Categories
+            </a>
           </nav>
         </div>
       </header>
